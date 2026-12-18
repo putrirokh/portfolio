@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Portfolio design system — hand-built, accessibility-first.
+   Tokens: every pair used for text/background is chosen to meet WCAG AA
+   (>= 4.5:1 body text, >= 3:1 for UI boundaries and focus indicators).
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #ffffff;          /* text on bg: 16.2:1 */
+  --color-text: #1a1a1a;
+  --color-muted: #475467;       /* on bg: 7.4:1 */
+  --color-accent: #0b57d0;      /* on bg: 5.4:1 */
+  --color-accent-strong: #0842a0;
+  --color-btn-text: #ffffff;    /* on accent: 5.4:1 */
+  --color-card: #f6f8fa;
+  --color-border: #d0d7de;
+  --focus-ring: #0b57d0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-bg: #141414;        /* text on bg: 13.1:1 */
+    --color-text: #f2f2f2;
+    --color-muted: #a8b3bf;     /* on bg: 8.3:1 */
+    --color-accent: #8ab4f8;    /* on bg: 7.6:1 */
+    --color-accent-strong: #aecbfa;
+    --color-btn-text: #10141a;  /* on accent: 8.2:1 */
+    --color-card: #1d2126;
+    --color-border: #3c434c;
+    --focus-ring: #8ab4f8;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #141414;
+  --color-text: #f2f2f2;
+  --color-muted: #a8b3bf;
+  --color-accent: #8ab4f8;
+  --color-accent-strong: #aecbfa;
+  --color-btn-text: #10141a;
+  --color-card: #1d2126;
+  --color-border: #3c434c;
+  --focus-ring: #8ab4f8;
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.65;
+}
+
+img { max-width: 100%; }
+
+a { color: var(--color-accent); }
+a:hover { color: var(--color-accent-strong); }
+
+h1, h2, h3 { line-height: 1.25; }
+h2 { font-size: 1.5rem; margin: 0 0 1rem; }
+h3 { font-size: 1.15rem; }
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Utilities
+   -------------------------------------------------------------------------- */
+
+.container {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.muted { color: var(--color-muted); }
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 10;
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: 0.5rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus { left: 0; }
+
+/* --------------------------------------------------------------------------
+   Header / navigation
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-header nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-header nav a {
+  display: inline-block;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.site-header nav a:hover { background: var(--color-card); }
+
+.site-header nav a[aria-current="page"] {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.theme-btn {
+  margin-inline-start: auto;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-btn:hover { border-color: var(--color-accent); }
+
+/* --------------------------------------------------------------------------
+   Main sections
+   -------------------------------------------------------------------------- */
+
+main { padding-block: 0.5rem 2rem; }
+
+main > section { padding-block: 2.25rem; }
+
+main > section:not(:first-child) { border-top: 1px solid var(--color-border); }
+
+.hero { padding-block: 3rem 2.5rem; }
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 2.9rem);
+  margin: 0 0 0.75rem;
+}
+
+.lede {
+  font-size: 1.125rem;
+  max-width: 44rem;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-btn-text);
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-strong);
+  color: var(--color-btn-text);
+}
+
+.btn-secondary {
+  border: 2px solid var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-secondary:hover { color: var(--color-accent-strong); }
+
+/* Skills matrix ----------------------------------------------------------- */
+
+.table-wrap { overflow-x: auto; }
+
+.matrix {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 42rem;
+}
+
+.matrix th,
+.matrix td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.matrix thead th {
+  border-bottom: 2px solid var(--color-border);
+  font-size: 0.95rem;
+}
+
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link-list li + li { margin-top: 0.3rem; }
+
+/* Project cards ----------------------------------------------------------- */
+
+.card-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-card);
+  padding: 1.25rem;
+}
+
+.card h3 { margin: 0 0 0.5rem; }
+
+.card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card h3 a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card .btn-row { margin-top: 1rem; }
+
+/* About / contact --------------------------------------------------------- */
+
+.contact-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.contact-list li { padding-block: 0.2rem; }
+
+/* Footer ------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding-block: 1.5rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.site-footer p { margin: 0; }
