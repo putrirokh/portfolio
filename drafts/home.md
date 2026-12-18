@@ -23,8 +23,8 @@ can read today, in the code, the tests, or the CI logs.
 
 *Button: Browse the projects ↓ (#projects)*
 
-**Nav (homepage only):** Abilities · Projects · Contact — section anchors, so
-it never grows with the project count. Case-study pages have no nav bar, just
+**Nav (homepage only):** About · Projects · Contact — section anchors, so it
+never grows with the project count. Case-study pages have no nav bar, just
 a minimal header (brand → home, "← All projects", theme toggle).
 
 ## Abilities (matrix, #abilities)
@@ -58,15 +58,33 @@ verification layers, and three real bugs the checks caught — each documented
 with the proof of its fix.
 *React · TypeScript · Vite · Testing Library · axe*
 
-## About me + Contact (#contact)
+## About me (#about — first section)
 
-I'm Putri Rokhmayati — a tester and developer who uses the NVDA screen reader,
-which is why accessibility in my work is designed in and verified, not bolted
-on at the end.
+Adapted from the LinkedIn About summary (condensed for the page, voice kept;
+full story linked to LinkedIn):
 
+1. 5+ years in software development and QA — SaaS platforms, ERP systems,
+   digital applications; strong foundation in software testing, API automation,
+   backend QA.
+2. "Engineer with visual impairment" — two perspectives (builds systems, relies
+   on them); technology as accessible, reliable, meaningful solutions.
+3. Toolkit: JavaScript, TypeScript, Go, PHP · Cypress, Jest, Mocha, Selenium,
+   k6 — API automation frameworks, test coverage, performance suites; screen
+   reader sharpened attention to detail.
+4. Speaking at regional and international conferences (accessibility, education,
+   technology), mentoring, community discussions → "The full story is on LinkedIn."
+
+## Contact (#contact — closing section, LinkedIn CTA style)
+
+"I am open to opportunities where I can bring together my technical experience,
+problem-solving mindset, and perspective on inclusive technology. I believe the
+best technology is not only well-built but also creates meaningful possibilities
+for the people who use it. If you share an interest in technology, innovation, or
+creating better digital experiences — **I'd love to connect**."
+
+- [putri.rokhmayati@gmail.com](mailto:putri.rokhmayati@gmail.com)
 - [Putri Rokhmayati on GitHub](https://github.com/putrirokh)
 - [Putri Rokhmayati on LinkedIn](https://www.linkedin.com/in/putrirokhmayati)
-- [email — when you provide it]
 
 ## Footer
 
