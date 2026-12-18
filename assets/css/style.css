@@ -195,6 +195,13 @@ h3 { font-size: 1.15rem; }
 
 .theme-btn:hover { border-color: var(--color-accent); }
 
+.back-link {
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* --------------------------------------------------------------------------
    Main sections
    -------------------------------------------------------------------------- */

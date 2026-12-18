@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Putri Rokhmayati — Tester &amp; Developer</title>
-  <meta name="description" content="Portfolio of Putri Rokhmayati: automation testing, accessibility testing, API development, accessible product development, and software development — two case studies with every claim linked to pushed evidence.">
+  <meta name="description" content="Portfolio of Putri Rokhmayati: automation testing, accessibility testing, API development, accessible product development, and software development — abilities proven by evidence-first case studies.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -16,9 +16,8 @@
       <a class="brand" href="./">Putri Rokhmayati</a>
       <nav aria-label="Main">
         <ul>
-          <li><a href="./" aria-current="page">Home</a></li>
-          <li><a href="projects/course-enrollment-api/">API case study</a></li>
-          <li><a href="projects/course-enrollment-frontend/">Frontend case study</a></li>
+          <li><a href="#abilities">Abilities</a></li>
+          <li><a href="#projects">Projects</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -35,18 +34,17 @@
       is designed in and proven: automated tests that check behavior at two levels,
       accessibility verified from five independent directions, and honest measurements
       instead of vibes.</p>
-      <p>This portfolio tells the story of one product, end to end — <strong>the API that
-      enforces the rules</strong>, and <strong>the accessible frontend built on top of it</strong> —
-      with every claim linked to pushed evidence.</p>
+      <p>Every project here is presented as an <strong>evidence-first case study</strong> —
+      the situation, the decisions, and the receipts: each claim links to something you
+      can read today, in the code, the tests, or the CI logs.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="projects/course-enrollment-api/">Read the API case study</a>
-        <a class="btn btn-secondary" href="projects/course-enrollment-frontend/">Read the frontend case study</a>
+        <a class="btn btn-secondary" href="#projects">Browse the projects</a>
       </div>
     </section>
 
-    <section aria-labelledby="skills-title">
-      <h2 id="skills-title">What this portfolio demonstrates</h2>
-      <div class="table-wrap" role="region" aria-label="Skills matrix" tabindex="0">
+    <section id="abilities" aria-labelledby="abilities-title">
+      <h2 id="abilities-title">Abilities</h2>
+      <div class="table-wrap" role="region" aria-label="Abilities and where they are proven" tabindex="0">
         <table class="matrix">
           <thead>
             <tr>
@@ -58,7 +56,7 @@
           <tbody>
             <tr>
               <th scope="row">Automation testing</th>
-              <td>171 automated checks across the two projects (145 API + 26 frontend), a k6
+              <td>171 automated checks across the first two projects (145 API + 26 frontend), a k6
               performance suite with measurement-derived gates — all green in CI on every push.</td>
               <td>
                 <ul class="link-list">
@@ -116,14 +114,15 @@
       </div>
     </section>
 
-    <section aria-labelledby="projects-title">
-      <h2 id="projects-title">The two projects</h2>
+    <section id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
       <div class="card-grid">
         <article class="card">
           <h3><a href="projects/course-enrollment-api/">Course Enrollment API</a></h3>
           <p>A REST API where the business rules are the product: enrollment rules, seat
           freeing, destructive-operation guards, leak-free auth, truthful pagination —
           145 automated checks and a k6 suite whose findings wrote the v3 roadmap.</p>
+          <p class="muted">Node.js · Express · TypeScript · SQLite · k6</p>
           <p class="btn-row">
             <a class="btn btn-primary" href="projects/course-enrollment-api/">Read the case study</a>
             <a class="btn btn-secondary" href="https://github.com/putrirokh/course-enrollment-api">GitHub</a>
@@ -131,9 +130,11 @@
         </article>
         <article class="card">
           <h3><a href="projects/course-enrollment-frontend/">Course Enrollment Frontend</a></h3>
-          <p>The accessible-first portal on top of it: the decisions were made before the
-          first feature, five verification layers guard it, and three real bugs the checks
-          caught are documented — each with the proof of its fix.</p>
+          <p>An accessible-first React portal where accessibility was the spec, not the
+          final check: decisions made before the first feature existed, five verification
+          layers, and three real bugs the checks caught — each documented with the proof
+          of its fix.</p>
+          <p class="muted">React · TypeScript · Vite · Testing Library · axe</p>
           <p class="btn-row">
             <a class="btn btn-primary" href="projects/course-enrollment-frontend/">Read the case study</a>
             <a class="btn btn-secondary" href="https://github.com/putrirokh/course-enrollment-frontend">GitHub</a>
