@@ -337,3 +337,45 @@ main > section:not(:first-child) { border-top: 1px solid var(--color-border); }
 }
 
 .site-footer p { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   Case-study pages
+   -------------------------------------------------------------------------- */
+
+/* STAR blocks: one definition list per use case */
+.star { margin: 0; }
+.star dt { font-weight: 700; margin-top: 0.9rem; }
+.star dd { margin: 0.15rem 0 0; }
+
+.stack-line {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.metric {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  padding: 0.6rem 1rem;
+  min-width: 7rem;
+  text-align: center;
+}
+
+.metric .num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.metric .lbl {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}

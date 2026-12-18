@@ -2,7 +2,3 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
-
-# Content drafts stay LOCAL until approved in the Phase 1 review gate.
-# After approval, delete this line and commit the drafts as the copy source.
-drafts/

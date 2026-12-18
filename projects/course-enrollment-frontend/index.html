@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Course Enrollment Frontend — Case Study | Putri Rokhmayati</title>
-  <meta name="description" content="Case study: an accessible-first React portal where accessibility was the spec, not the final check — five verification layers behind every claim.">
+  <meta name="description" content="Case study: an accessible-first React portal where accessibility was the spec, not the final check — five verification layers behind every claim, and every caught bug documented with proof.">
   <link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
@@ -20,18 +20,232 @@
   </header>
 
   <main id="main" class="container">
-    <section class="hero">
+
+    <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow muted">Case study</p>
-      <h1>Course Enrollment Frontend</h1>
-      <p class="lede">An accessible-first portal where accessibility was the spec, not
-      the final check: the decisions were made before the first feature existed, and
-      five independent verification layers stand behind every claim.</p>
-      <p class="muted">The full case study is being written. The receipts are already public:</p>
+      <h1 id="page-title">Course Enrollment Frontend</h1>
+      <p class="lede">An accessible-first enrollment portal: accessibility was the spec,
+      not the final check. The decisions were made before the first feature existed,
+      verification runs from five independent directions, and every bug the checks
+      caught is written down — each with the proof of its fix.</p>
+      <p class="stack-line">React 19 · TypeScript (strict) · Vite 8 · Testing Library + vitest-axe · oxlint + jsx-a11y · GitHub Actions</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="https://github.com/putrirokh/course-enrollment-frontend">GitHub repository</a>
         <a class="btn btn-secondary" href="https://github.com/putrirokh/course-enrollment-frontend#readme">README</a>
       </div>
     </section>
+
+    <section id="situation" aria-labelledby="situation-title">
+      <h2 id="situation-title">Situation</h2>
+      <p>The Course Enrollment API needed a visible product: a small university portal
+      where anyone can browse courses, create a profile, enroll, cancel — and admins
+      manage the catalog.</p>
+      <p>Most teams treat accessibility as a final check: run a scanner at the end, fix
+      the red, hope. I use the <strong>NVDA screen reader myself</strong>, so "hope" was never an
+      option. The question I gave this project: <strong>what does it look like when
+      accessibility is treated as the spec — designed in before the first feature,
+      and verified like production software?</strong></p>
+    </section>
+
+    <section id="task" aria-labelledby="task-title">
+      <h2 id="task-title">Task</h2>
+      <p>Build the portal so that:</p>
+      <ol>
+        <li>every task is completable <strong>keyboard-only</strong> and works <strong>screen-reader-first</strong> — not as a claim, but as something continuously proven;</li>
+        <li>prevention comes first: the classes of bugs design can eliminate, design eliminates;</li>
+        <li>what design cannot prevent is caught by <strong>five independent verification layers</strong>;</li>
+        <li>every caught bug is documented — what found it, the triage decision, the fix, and the proof it works.</li>
+      </ol>
+    </section>
+
+    <section id="action" aria-labelledby="action-title">
+      <h2 id="action-title">Action</h2>
+
+      <h3 id="decide-first">Decide first — before the first feature</h3>
+      <ul>
+        <li><strong>Design tokens with pre-verified contrast.</strong> Every color is defined once in
+          <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/src/styles/tokens.css">tokens.css</a>, and all
+          <strong>12 text/background pairs were measured against WCAG minimums by a
+          <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/scripts/check-contrast.mjs">script</a></strong> before any
+          page used them. No page can introduce an unchecked shade — a contrast bug is
+          close to impossible to create.</li>
+        <li><strong>Native HTML before ARIA.</strong> <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;dialog&gt;</code> and
+          <code>&lt;output&gt;</code> do jobs the browser already knows: the native dialog locks the
+          background away for mouse, keyboard AND screen reader automatically;
+          <code>&lt;output&gt;</code> is a live region without extra roles. Less ARIA means less to get
+          wrong. The linter later pushed the same direction — a hand-rolled modal was
+          <strong>deleted</strong> in favor of <code>&lt;dialog&gt;</code>: I removed code and gained accessibility.</li>
+        <li><strong>A focus model.</strong> One consistent answer to "where does the user's attention
+          go after every action?": to the outcome (a form's success message), back to the
+          trigger (a dismissed confirmation), into the new page (every SPA navigation).
+          In a destructive dialog, the <strong>safe</strong> button receives focus — never the
+          dangerous one.</li>
+        <li><strong>Proven patterns over invention.</strong> Forms follow the GOV.UK error-summary
+          pattern ("There is a problem" → each problem is a link that jumps to its field).
+          Dead ends are bridged: hitting "no profile yet" mid-enrollment walks the user
+          to profile creation, and a duplicate email is <em>adopted</em>, not rejected (the 409 bridge).</li>
+        <li><strong>Insurance before it's needed.</strong> A global reduced-motion guard and a 3 px
+          keyboard focus ring measuring <strong>6.75:1</strong> existed before any animation or page
+          could have required them.</li>
+      </ul>
+
+      <h3 id="layers">Five verification layers — each catches a different kind of mistake</h3>
+      <div class="table-wrap" role="region" aria-label="The five verification layers" tabindex="0">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Layer</th>
+              <th scope="col">What it catches</th>
+              <th scope="col">How it runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>oxlint + jsx-a11y</td><td>accessibility mistakes in the source code</td><td>every lint run</td></tr>
+            <tr><th scope="row">2</th><td>axe in vitest (jsdom)</td><td>rule violations in the rendered DOM — all 7 pages</td><td>every test run</td></tr>
+            <tr><th scope="row">3</th><td>Journey tests (Testing Library + user-event)</td><td>real user stories: focus choreography, announcements, error handling</td><td>every test run</td></tr>
+            <tr><th scope="row">4</th><td>axe DevTools + Lighthouse</td><td>the same rules against the real browser — real CSS, real contrast math</td><td>manual, <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit/lighthouse-axe.md">checklist</a></td></tr>
+            <tr><th scope="row">5</th><td>Manual walkthroughs</td><td>the lived experience: keyboard-only + NVDA — by me</td><td>manual, <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit/keyboard.md">keyboard</a> and <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit/screen-reader.md">screen-reader</a> checklists</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Layers 1–3, the contrast gate and the production build run automatically on
+      every push (<a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/.github/workflows/ci.yml">see the CI workflow</a>).
+      Like a smoke detector AND a fire drill: each covers a different kind of mistake,
+      and neither replaces the other.</p>
+
+      <h3 id="bugs">The bugs design could not prevent</h3>
+      <p>They lived in the <strong>coordination between pieces</strong> — invisible to casual clicking,
+      found by the journey tests, each now guarded by a test that fails if it ever returns
+      (full triage in the <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/findings-log.md">findings log</a>):</p>
+      <ul>
+        <li><strong>F-3</strong> — after a <em>refused</em> delete, focus was aimed at a <strong>disabled</strong> button.
+        Browsers silently ignore that, so keyboard users were dumped at the top of the page.</li>
+        <li><strong>F-4</strong> — after a <em>successful</em> delete, focus was aimed at a heading that
+        <strong>unmounted during the loading window</strong> — aiming attention at a node that no longer exists.</li>
+        <li><strong>M-1</strong> — SPA route changes never moved focus: following an in-app link left the
+        new page unannounced to screen readers. Now every navigation lands focus on <code>&lt;main&gt;</code>.</li>
+      </ul>
+      <p>Each fix left behind a <strong>rule</strong>: after F-4, "never aim focus at anything that can
+      unmount mid-action" — and the M-1 fix cites and applies that rule. Decisions
+      compounding into rules is what the findings log is for.</p>
+    </section>
+
+    <section id="use-cases" aria-labelledby="use-cases-title">
+      <h2 id="use-cases-title">The journeys — use cases</h2>
+
+      <h3 id="uc-enroll">UC-1 · Enroll in a course</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>The core action of the product, and the one where silent failure hurts most.</dd>
+        <dt>Task</dt>
+        <dd>Enrolling must announce its outcome, update seat information in words, and re-shape itself (Enroll → Cancel) — all verifiably.</dd>
+        <dt>Action</dt>
+        <dd>Success lands in an <code>&lt;output&gt;</code> live region with focus moved to it; the seat badge speaks in words ("Full", not just a number); a full course renders a <strong>disabled</strong> "Course full" button — rule 4 from the API, surfaced honestly; a draft course offers <strong>no enrollment control at all</strong> (rule 2).</dd>
+        <dt>Result</dt>
+        <dd>One journey test proves the whole chain ("enrolling succeeds: message, seats update, button becomes Cancel"), plus dedicated tests for the full and draft cases; the page is axe-clean. See <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/src/test/journeys.test.tsx">journeys.test.tsx</a>.</dd>
+      </dl>
+
+      <h3 id="uc-cancel">UC-2 · Cancel with confirmation</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>Destructive actions deserve a pause, and dialogs are exactly where keyboard users historically get trapped or lost.</dd>
+        <dt>Task</dt>
+        <dd>Ask first, survive both answers, and land focus somewhere that exists afterward.</dd>
+        <dt>Action</dt>
+        <dd>Native <code>&lt;dialog&gt;</code> (the background is inert for mouse, keyboard and screen reader at once); the <strong>safe</strong> button gets focus; a refused action aims focus at something real (F-3's lesson); a successful delete aims at the target heading (F-4's lesson — fixed to survive the loading window).</dd>
+        <dt>Result</dt>
+        <dd>"Cancelling from My enrollments asks first, then succeeds" and the delete tests — including rule 6's refusal path — pin the choreography in CI.</dd>
+      </dl>
+
+      <h3 id="uc-navigation">UC-3 · Route changes that announce themselves</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>In an SPA the URL changes but a screen reader hears nothing: the new page arrives unannounced.</dd>
+        <dt>Task</dt>
+        <dd>Every in-app navigation must move focus deliberately — and initial load must not.</dd>
+        <dt>Action</dt>
+        <dd>Focus lands on <code>&lt;main&gt;</code> after each in-app navigation; first load does <strong>not</strong> move focus (the skip link stays first); <code>/</code> serves the catalog directly so no redirect can fire a spurious focus move.</dd>
+        <dt>Result</dt>
+        <dd>Three journey tests pin exactly this behavior (the M-1 suite).</dd>
+      </dl>
+
+      <h3 id="uc-admin">UC-4 · Admin guards in the UI</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>The API refuses certain admin operations (rules 6–7); the UI must surface those refusals honestly, not swallow them.</dd>
+        <dt>Task</dt>
+        <dd>Mirror the API's rules in the interface: refuse the same things, explain why, never destroy the admin's work.</dd>
+        <dt>Action</dt>
+        <dd>Deleting a course with active enrollments surfaces the refusal (behind a confirmation); lowering capacity below the active count is refused <strong>and the form keeps its values</strong>; creating a course announces success, resets the form, and adds the row.</dd>
+        <dt>Result</dt>
+        <dd>Dedicated journey tests for rule 6 and rule 7 through the real UI, plus the create and publish journeys.</dd>
+      </dl>
+
+      <h3 id="journey-table">All journeys — the full inventory</h3>
+      <div class="table-wrap" role="region" aria-label="All user journeys and what their tests pin" tabindex="0">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th scope="col">Journey</th>
+              <th scope="col">Checks</th>
+              <th scope="col">What its tests pin</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Login</th><td>3</td><td>empty submit → error summary, focus moves to it; wrong credentials → the API's message, focused; guest at <code>/admin</code> bounced to login and returned after</td></tr>
+            <tr><th scope="row">Route-change focus</th><td>3</td><td>first load: no focus move; <code>/</code> serves the catalog directly; in-app link → focus to <code>&lt;main&gt;</code></td></tr>
+            <tr><th scope="row">Profile</th><td>2</td><td>creation announces success and focuses it; duplicate email adopted via the 409 bridge</td></tr>
+            <tr><th scope="row">Enrollment</th><td>4</td><td>the success chain; cancel asks first; full course disabled (rule 4); draft offers nothing (rule 2)</td></tr>
+            <tr><th scope="row">Admin</th><td>5</td><td>create announces/resets/adds the row; publish flips with confirmation; rule-6 refusal; delete success lands focus on the heading; rule-7 refusal keeps form values</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="who" aria-labelledby="who-title">
+      <h2 id="who-title">Who this works for</h2>
+      <ul>
+        <li><strong>Keyboard-only users</strong> — every task is completable; attention always lands somewhere intentional (verified by tests).</li>
+        <li><strong>Screen-reader users</strong> — the result of every action is announced without hunting; landmarks, headings and well-named links throughout.</li>
+        <li><strong>Low-vision users</strong> — 4.5:1+ contrast everywhere <strong>by construction</strong>; a 3 px focus ring measuring 6.75:1.</li>
+        <li><strong>Motion-sensitive users</strong> — a global reduced-motion guard that existed before any animation could need it.</li>
+        <li><strong>Everyone</strong> — plain-language buttons, error summaries that point at the fix, no dead ends.</li>
+      </ul>
+    </section>
+
+    <section id="result" aria-labelledby="result-title">
+      <h2 id="result-title">Result</h2>
+      <ul>
+        <li><strong>7 pages, zero axe violations</strong> in the automated layer; <strong>26 automated tests</strong> (17 journey checks + 7 page scans + 2 unit) green on every push.</li>
+        <li>Every task completable keyboard-only; announcements verified, not assumed.</li>
+        <li>A written <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/findings-log.md">findings log</a> with a paper trail for every catch;
+        <a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit-summary.md">audit checklists</a> for keyboard, NVDA and Lighthouse/axe published in the repo.</li>
+      </ul>
+      <div class="metrics">
+        <p class="metric"><span class="num">7</span><span class="lbl">pages</span></p>
+        <p class="metric"><span class="num">0</span><span class="lbl">axe violations</span></p>
+        <p class="metric"><span class="num">26</span><span class="lbl">automated tests</span></p>
+        <p class="metric"><span class="num">5</span><span class="lbl">verification layers</span></p>
+        <p class="metric"><span class="num">3</span><span class="lbl">bugs caught &amp; fixed</span></p>
+      </div>
+      <p>This portal runs on the Course Enrollment API — <a href="../course-enrollment-api/">read its case study</a>.</p>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Evidence</h2>
+      <ul class="link-list">
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/findings-log.md">docs/findings-log.md — every catch: found → triage → fix → proof</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/src/test/journeys.test.tsx">journeys.test.tsx — the 17 journey checks</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/src/test/pages.a11y.test.tsx">pages.a11y.test.tsx — every page under axe</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/src/styles/tokens.css">tokens.css — the 12 contrast-verified color pairs</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/scripts/check-contrast.mjs">check-contrast.mjs — the contrast gate script</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit/keyboard.md">Keyboard-only walkthrough checklist</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/docs/audit/screen-reader.md">NVDA screen-reader walkthrough checklist</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-frontend/blob/main/.github/workflows/ci.yml">CI workflow — layers 1–3, contrast gate, build</a></li>
+      </ul>
+    </section>
+
   </main>
 
   <footer class="site-footer">

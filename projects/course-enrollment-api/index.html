@@ -20,18 +20,186 @@
   </header>
 
   <main id="main" class="container">
-    <section class="hero">
+
+    <section class="hero" aria-labelledby="page-title">
       <p class="eyebrow muted">Case study</p>
-      <h1>Course Enrollment API</h1>
+      <h1 id="page-title">Course Enrollment API</h1>
       <p class="lede">A REST API where the business rules are the product: eight rules,
       each enforced in exactly one place, each proven twice — as logic, and as the
-      HTTP contract a real client sees.</p>
-      <p class="muted">The full case study is being written. The receipts are already public:</p>
+      HTTP contract a real client sees. Then measured under load, with the
+      measurements writing the roadmap.</p>
+      <p class="stack-line">Node.js · Express 5 · TypeScript (strict) · SQLite via <code>node:sqlite</code> · Mocha + Chai · Grafana k6 · GitHub Actions</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="https://github.com/putrirokh/course-enrollment-api">GitHub repository</a>
         <a class="btn btn-secondary" href="https://github.com/putrirokh/course-enrollment-api#readme">README</a>
       </div>
     </section>
+
+    <section id="situation" aria-labelledby="situation-title">
+      <h2 id="situation-title">Situation</h2>
+      <p>Course enrollment looks like a simple CRUD app — until you take the rules
+      seriously. A student can only enroll in a <strong>published</strong> course. A course
+      cannot exceed its <strong>seats</strong>. A cancelled enrollment must free a seat
+      <strong>without erasing the history</strong>. A course with active enrollments refuses
+      deletion; its capacity refuses to drop below the students already inside.</p>
+      <p>None of those rules is hard alone. What quietly kills real systems is <strong>where
+      the rules live</strong>: smeared across controllers, templates and client code, each
+      enforced a little differently — easy to bypass, impossible to test as a whole.</p>
+      <p>And I wanted more than a working backend. I wanted one a frontend can trust:
+      predictable JSON errors, authentication that doesn't leak whether an email exists,
+      lists that tell clients the truth about their size — and honest numbers about how
+      it behaves under load.</p>
+    </section>
+
+    <section id="task" aria-labelledby="task-title">
+      <h2 id="task-title">Task</h2>
+      <p>Build the API so that:</p>
+      <ol>
+        <li>each of the 8 business rules is enforced in <strong>exactly one place</strong> — findable, and hard to bypass;</li>
+        <li>every rule is proven <strong>twice</strong>: as logic (unit tests) and as the HTTP contract a real client sees (integration tests);</li>
+        <li>persistence, authentication and pagination are real — without leaning on libraries for the hard parts;</li>
+        <li>performance is <strong>measured</strong>, and the roadmap follows the measurements.</li>
+      </ol>
+    </section>
+
+    <section id="action" aria-labelledby="action-title">
+      <h2 id="action-title">Action</h2>
+
+      <h3 id="architecture">The architecture is the safety net</h3>
+      <p>Four layers, one direction: <strong>routes</strong> translate HTTP into function calls
+      and back, <strong>services</strong> decide what is allowed (the rules live here), the
+      <strong>store</strong> does the data work, <strong>utils</strong> parse shared request input.
+      A rule like "no second active enrollment" exists in exactly one file —
+      <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/src/services/enrollmentService.ts">enrollmentService.ts</a> —
+      so reviewers and tests only have one place to look, and a shortcut around it would
+      be conspicuous.</p>
+      <p>I also took the zero-dependency road where it mattered: SQLite through Node's
+      built-in <code>node:sqlite</code> — no ORM, no driver to install — and password hashing with
+      salted <strong>scrypt</strong> from <code>node:crypto</code>. No auth library meant I had to understand
+      every decision I was making, and each one is visible in the code.</p>
+
+      <h3 id="tested-twice">Every rule is tested twice</h3>
+      <p>Integration tests talk to the <strong>real Express app over HTTP</strong> — Axios against a
+      random free port, an in-memory database reset before every test — so a test <em>is</em>
+      the client's experience: right JSON, right status code, even "400, not 500, for
+      malformed JSON". Unit tests exercise the services and parsers directly: fast,
+      no server, precise inputs.</p>
+      <p><strong>145 checks</strong> in total — 91 integration, 54 unit. A rule is only "done" when
+      both levels agree: the logic is correct <em>and</em> a real client gets the right answer.
+      <a href="https://github.com/putrirokh/course-enrollment-api/tree/main/test">The whole test tree is in the repo</a>, and
+      <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/.github/workflows/ci.yml">CI runs it on Node 22 and Node 24 for every push</a>.</p>
+
+      <h3 id="measuring">What measuring taught me</h3>
+      <p>The k6 suite keeps a threshold register where every pass/fail gate derives from
+      <strong>measured baselines, not guesses</strong>. Running it surfaced four findings, each now a
+      numbered story with numbers attached in
+      <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/perf/FINDINGS.md">perf/FINDINGS.md</a>:</p>
+      <ul>
+        <li><strong>A login costs ~150 GETs of scrypt work</strong> — the honest price of hashing per login; it is why rate limiting sits on the v3 list.</li>
+        <li><strong>One synchronous SQLite connection means one writer</strong> — reads ran 3.5× slower inside a mixed workload than alone.</li>
+        <li><strong>Unindexed rule checks turn table growth into latency</strong> — reproduced across two protocols.</li>
+        <li><strong>OFFSET pagination decays</strong> — a deep page ran 2.4× slower at half the throughput.</li>
+      </ul>
+      <p>Every finding became a concrete v3 roadmap item (cursor pagination, rate limiting)
+      instead of a vague "optimize later".</p>
+    </section>
+
+    <section id="use-cases" aria-labelledby="use-cases-title">
+      <h2 id="use-cases-title">The rules in action — use cases</h2>
+
+      <h3 id="uc-enroll">UC-1 · Enrolling follows the rules</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>"Enroll me" is the whole point of the product, and the exact moment where drafts, seat limits and double-clicks collide.</dd>
+        <dt>Task</dt>
+        <dd>Refuse every invalid path with the right status code and a human-readable message, from exactly one place.</dd>
+        <dt>Action</dt>
+        <dd><code>enrollmentService</code> checks the three rules in order: the course must be <strong>published</strong> (rule 2), the student must have <strong>no second active enrollment</strong> (rule 3), the course must have <strong>a free seat</strong> (rule 4). Refusals are 409s that say why; unknown ids are 404; malformed bodies are 400.</dd>
+        <dt>Result</dt>
+        <dd>Each refusal proven at both levels: the unit suite proves the logic, the integration suite proves the HTTP answer ("rejects enrollment in a draft course (rule 2)", "rejects enrollment at full capacity (rule 4)"). See <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/test/integration/enrollments.test.ts">enrollments.test.ts</a>.</dd>
+      </dl>
+
+      <h3 id="uc-cancel">UC-2 · Cancelling frees the seat</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>Students change their minds. Their seat must return to the pool — but their history must remain, because "what happened here?" deserves an answer.</dd>
+        <dt>Task</dt>
+        <dd>A one-way lifecycle, <code>active → cancelled</code>, where cancellation frees capacity without deleting anything.</dd>
+        <dt>Action</dt>
+        <dd><code>countActiveEnrollments()</code> counts only <strong>active</strong> rows, so a cancelled enrollment no longer occupies a seat; re-enrolling creates a fresh active enrollment while the old record stays as history; cancelling twice is a 409.</dd>
+        <dt>Result</dt>
+        <dd>Proven both ways: unit ("frees the seat: after cancelling, another student can enroll") and integration ("cancel, then re-enroll succeeds (rule 5)").</dd>
+      </dl>
+
+      <h3 id="uc-guards">UC-3 · Destructive operations have guards</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>Admin powers can silently break the data: deleting a course with students inside, or shrinking a class below its own enrollment.</dd>
+        <dt>Task</dt>
+        <dd>Make both impossible — loudly.</dd>
+        <dt>Action</dt>
+        <dd>Deleting a course with <strong>active</strong> enrollments is a 409 (rule 6); deleting one with only cancelled history succeeds. Lowering capacity below the active count is refused (rule 7) — and the unit tests pin a subtlety I'm proud of: when the rule blocks an update, <strong>none of the update is applied</strong>, and the error message names the active count.</dd>
+        <dt>Result</dt>
+        <dd>Both rules carry unit and integration tests, including the exact boundary ("allows lowering capacity to exactly the active count"). See <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/test/unit/courseService.test.ts">courseService.test.ts</a>.</dd>
+      </dl>
+
+      <h3 id="uc-auth">UC-4 · Auth that doesn't leak</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>Course management must be admin-only, and login must not become an oracle revealing which emails exist.</dd>
+        <dt>Task</dt>
+        <dd>Real sessions and hashing, no auth library, every decision visible.</dd>
+        <dt>Action</dt>
+        <dd>Salted scrypt (the unit test proves two identical passwords store differently); Bearer session tokens enforced by <code>requireAuth</code> / <code>requireAdmin</code>; unknown email and wrong password return the <strong>exact same message</strong> (tested verbatim at both levels); reads stay public, writes demand the admin role — 401 unauthenticated, 403 authenticated-but-student, seven dedicated tests.</dd>
+        <dt>Result</dt>
+        <dd>The auth surface is fully mapped, down to "rejects a garbage token with 401" and "resolves a valid token to the user, <strong>without the hash</strong>". See <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/test/integration/auth.test.ts">auth.test.ts</a>.</dd>
+      </dl>
+
+      <h3 id="uc-pagination">UC-5 · Pagination that tells the truth</h3>
+      <dl class="star">
+        <dt>Situation</dt>
+        <dd>A "page 2 of 3" that lies destroys client trust, and pagination edge cases are famously boring until they aren't.</dd>
+        <dt>Task</dt>
+        <dd>Every list endpoint pages the same way, with a <code>total</code> that counts everything matching the filters.</dd>
+        <dt>Action</dt>
+        <dd>One parser validates <code>limit</code> (integer 1..100) and <code>offset</code> (≥ 0) — 18 unit tests cover the edges alone, from repeated params to decimals to absurd offsets. Every list returns <code>{ data, pagination: { total, limit, offset } }</code>; an <strong>out-of-range offset is a valid empty page (200)</strong>, not an error; malformed values are 400.</dd>
+        <dt>Result</dt>
+        <dd>Parser and store paging unit-tested; every endpoint's envelope verified over HTTP. See <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/test/unit/pagination.test.ts">pagination.test.ts</a>.</dd>
+      </dl>
+    </section>
+
+    <section id="result" aria-labelledby="result-title">
+      <h2 id="result-title">Result</h2>
+      <ul>
+        <li><strong>8 business rules, each in exactly one place, each proven at two levels</strong> — 145 automated checks (91 integration + 54 unit).</li>
+        <li><strong>CI on every push:</strong> typecheck + full suite on Node 22 and Node 24 — <a href="https://github.com/putrirokh/course-enrollment-api/actions">green badge on the repo</a>.</li>
+        <li><strong>Publishable evidence:</strong> Mochawesome HTML reports; a <a href="https://github.com/putrirokh/course-enrollment-api/blob/main/perf/RESULTS.md">k6 results log</a> where every run keeps its numbers.</li>
+        <li><strong>A measurement-driven roadmap:</strong> cursor pagination and rate limiting earned their v3 places through data.</li>
+      </ul>
+      <div class="metrics">
+        <p class="metric"><span class="num">8</span><span class="lbl">business rules</span></p>
+        <p class="metric"><span class="num">2</span><span class="lbl">test levels</span></p>
+        <p class="metric"><span class="num">145</span><span class="lbl">automated checks</span></p>
+        <p class="metric"><span class="num">4</span><span class="lbl">perf findings</span></p>
+        <p class="metric"><span class="num">2</span><span class="lbl">Node versions in CI</span></p>
+      </div>
+      <p>This API powers an accessible frontend — <a href="../course-enrollment-frontend/">read its case study</a>.</p>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-title">
+      <h2 id="evidence-title">Evidence</h2>
+      <ul class="link-list">
+        <li><a href="https://github.com/putrirokh/course-enrollment-api#business-rules">The 8 business rules and where each is enforced</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/blob/main/src/services/enrollmentService.ts">enrollmentService.ts — rules 2–4 in one place</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/blob/main/src/services/courseService.ts">courseService.ts — rule 7</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/tree/main/test">The full test tree (91 integration + 54 unit)</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/blob/main/.github/workflows/ci.yml">CI workflow — Node 22 &amp; 24 matrix</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/blob/main/perf/FINDINGS.md">perf/FINDINGS.md — the four measured findings</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api/blob/main/perf/RESULTS.md">perf/RESULTS.md — every recorded run keeps its numbers</a></li>
+        <li><a href="https://github.com/putrirokh/course-enrollment-api#testing-approach">README: the testing approach</a></li>
+      </ul>
+    </section>
+
   </main>
 
   <footer class="site-footer">
